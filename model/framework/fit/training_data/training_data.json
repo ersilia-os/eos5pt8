@@ -1,0 +1,57 @@
+{
+  "eos_id": "eos5pt8",
+  "slug": "druglikeness-unsupervised",
+  "task": "Annotation",
+  "subtask": "Property calculation or prediction",
+  "status": "partial",
+  "caveat": "Only part of the training set. The model was trained on an updated drug list that was never published; stored are the 2,833 drugs of the 2022 paper, which its scores show it also learnt. All are labelled 1: no negatives were used. The PubChem pretraining molecules are not published either.",
+  "licence_note": "The known drugs come from the World Drugs subset of ZINC15, as the first author says on GitHub (DeepDL issue 1), and were released in the paper's code repository, which has no licence file.",
+  "label_origin": "membership",
+  "negatives": "none",
+  "training_subset": "public_only",
+  "data_match": "close",
+  "endpoints": [
+    {
+      "name": "drug_likeness",
+      "status": "extracted",
+      "file": "data/drug_likeness.csv",
+      "n_rows": 2833,
+      "n_positives": 2833,
+      "label_type": "binary",
+      "label_rule": "1 = known drug: ZINC15 World Drugs without molecules with Tanimoto similarity of 0.8 or higher to an FDA-approved drug. There is no class 0: the network learnt the SMILES of drugs only, and the output is its log-likelihood plus 100, floored at 0",
+      "n_excluded": 0,
+      "n_dropped": 0,
+      "n_unparseable_smiles": 0,
+      "source": "https://github.com/SeonghwanSeo/DeepDL/blob/73c765cae76f07e98bd1b17bc4fef38b2da51fb7/data/train/worlddrug.smi",
+      "source_key": "all rows (same file as data/train/worlddrug_not_fda.smi of the drug-likeness package)",
+      "dataset_url": "https://github.com/SeonghwanSeo/DeepDL",
+      "data_license": "NOASSERTION",
+      "data_license_basis": "unrecorded",
+      "confidence": "medium",
+      "evidence": "Paper (doi 10.1039/D1SC05248A), Methods and Table 1: the language model uses Worlddrug only. README of the drug-likeness package at 746c472: the 'extended' weights were trained on an updated drug database, without the FDA test set. Scores computed from the shipped checkpoint: all 2,833 stored molecules score 82.1 or more (mean 90.1), against a mean of 79.4 for the 1,489 FDA test drugs.",
+      "note": "The served checkpoint is extended-20250618, not the paper's model. Its drug list, size and split are not published; that it contains these 2,833 molecules is inferred from their scores. Test sets of the authors, not training data: 1,489 FDA-approved drugs, 1,792 investigational compounds and 10,000 molecules each from ChEMBL, ZINC15 and GDB17. The ChEMBL, ZINC15 and GDB17 negatives in the paper's repository trained only its graph network baselines, which the Hub model does not use. n_trained is left out because the authors do not give the size of the updated list."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "PubChem pretraining set",
+      "status": "unreleased",
+      "dataset_role": "self-supervised-pretraining",
+      "dataset": "PubChem Compound, random sample of 10 million molecules, release not recorded",
+      "reason_code": "not_released",
+      "reason": "The authors did not publish the 10 million molecules. Their script samples lines of PubChem's CID-SMILES file at random, so the list cannot be rebuilt.",
+      "label_origin": "none",
+      "negatives": "none",
+      "training_subset": "none",
+      "data_match": "none",
+      "evidence": "Paper, Methods (10 million molecules randomly selected from PubChem); https://github.com/SeonghwanSeo/DeepDL/blob/73c765cae76f07e98bd1b17bc4fef38b2da51fb7/README.md and https://github.com/SeonghwanSeo/DeepDL/blob/73c765cae76f07e98bd1b17bc4fef38b2da51fb7/data/preprocessing.py (RDKit-readable, at most 100 characters, one fragment). The weights of the shipped checkpoint correlate at 0.999 or more with the authors' PubChem-pretrained checkpoint (test/result/rnn_pubchem/save.pt).",
+      "confidence": "high",
+      "note": "The served weights were fine-tuned from this pretrained network."
+    }
+  ],
+  "migration": {
+    "from": "October 2026 collection record (README, manifest.csv and coverage.csv)",
+    "collected": "October 2026",
+    "converted": "2026-12-28"
+  }
+}
