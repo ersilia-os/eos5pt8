@@ -9,6 +9,7 @@
   "label_origin": "membership",
   "negatives": "none",
   "training_subset": "public_only",
+  "n_trained": null,
   "data_match": "close",
   "endpoints": [
     {
